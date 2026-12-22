@@ -1,7 +1,7 @@
 ---
 id: 001
 title: Estruturar monorepo base do SISNAF
-status: active
+status: done
 priority: high
 depends_on: []
 created: 2026-12-22

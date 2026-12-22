@@ -4,4 +4,4 @@ Registro mantido automaticamente a partir do frontmatter YAML de cada `task.md`.
 
 | ID | Título | Status | Prioridade | Depende de | Caminho |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 001 | Estruturar monorepo base do SISNAF | active | high | — | Tasks/active/001-estruturar-monorepo-sisnaf/ |
+| 001 | Estruturar monorepo base do SISNAF | done | high | — | Tasks/done/001-estruturar-monorepo-sisnaf/ |

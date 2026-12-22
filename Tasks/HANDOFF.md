@@ -3,21 +3,26 @@
 *Última atualização: 2026-12-22*
 
 ## Tarefa Ativa
-- **ID / Caminho:** `001` — `Tasks/active/001-estruturar-monorepo-sisnaf/`
-- **Título:** Estruturar monorepo base do SISNAF
+- **ID / Caminho:** Nenhuma tarefa ativa no momento.
+- **Título:** —
 
 ## Estado Atual
-Árvore de pastas do monorepo (`backend/`, `frontend/`, `.agents/agents/`), `.gitignore`, `.env.example` e `backend/src/main/resources/application.yml` criados. Execução pausada antes da criação/instalação de dependências em `backend/pom.xml` e `frontend/package.json` aguardando aprovação explícita do desenvolvedor (guardrail do `AGENTS.md`).
+Tarefa `001` encerrada em `Tasks/done/001-estruturar-monorepo-sisnaf/` com todos os critérios de aceite atendidos e portões de validação verdes:
+- **Backend:** Spring Boot `3.5.3` + Java 21 + Maven Wrapper (`mvnw` / `mvnw.cmd`) + `h2` em escopo `test` (`.\mvnw.cmd clean compile test -B` → `BUILD SUCCESS`, 1 teste passando).
+- **Frontend:** Angular `22.3.2` standalone (Vitest + jsdom) + `@angular/material 22.3.4` + `@angular/cdk 22.3.4` + `tailwindcss 4.3.5` + shell semântico WCAG 2.1/2.2 AA (`npx ng build` e `npx ng test --watch=false` → 2 testes passando).
+- Estrutura completa de pastas DDD/Clean Architecture (`backend/`), `core/shared/features/*` (`frontend/`), `.agents/agents/`, `.gitignore`, `.env.example` e `application.yml` criados.
 
 ## Próximos Passos Imediatos
-1. Obter aprovação explícita do desenvolvedor para as dependências de `backend/pom.xml` (Spring Boot 3.x / Java 21) e `frontend/package.json` (Angular standalone + UI escolhida).
-2. Confirmar instalação/caminho de Node.js/npm para inicializar e validar o `frontend/`.
-3. Gerar projetos base (`pom.xml`, `mvnw`, `SisnafApplication.java`, projeto Angular standalone) e rodar os portões de validação (`./mvnw clean compile`, `./mvnw test`, `ng build`, `npm test`).
+1. Criar e priorizar a próxima tarefa em `Tasks/backlog/` (ex.: entidades base de domínio ou primeira User Story de `docs.md` / `AGENTS.md`).
+2. Mover a tarefa aprovada para `Tasks/active/` e iniciar a implementação seguindo `AGENTS.md`.
 
 ## Bloqueios e Pendências
-- Aprovação explícita pendente para dependências externas (`backend/pom.xml` e `frontend/package.json`).
-- `node`, `npm` e `ng` não encontrados no `PATH` atual; `mvn` também não está no `PATH` (será utilizado `./mvnw`). Java 21 está instalado em `C:\Program Files\Java\jdk-21.0.12\bin` e PostgreSQL 18 em `C:\Program Files\PostgreSQL\18\bin`.
+- Nenhum.
 
 ## Decisões Técnicas Recentes
-- Tarefa `001` criada diretamente em `Tasks/active/` cobrindo o bootstrap completo do monorepo (backend e frontend).
-- Proposta inicial de UI no frontend: Angular Material + Tailwind CSS (a confirmar na aprovação do `package.json`).
+- Tarefa `001` encerrada e movida para `Tasks/done/001-estruturar-monorepo-sisnaf/`.
+- Adotado Spring Boot `3.5.3` (versão 3.x mais recente no Maven Central, respeitando o `AGENTS.md`).
+- Adotado Angular `22.3.2` por compatibilidade nativa com Node.js `v26.15.1` (runner de testes Vitest + jsdom).
+- Adotados Angular Material `22.3.4` e Tailwind CSS `4.3.5` (`@tailwindcss/postcss`).
+- Mantido `h2` apenas em escopo `test` (`application-test.yml`) para execução do teste smoke sem PostgreSQL provisionado.
+- Nota menor: `src/styles.scss` exibe aviso de depreciação do Dart Sass sobre `@import 'tailwindcss'` (sem impacto no build; pode ser movido para arquivo `.css` separado em tarefa futura).
