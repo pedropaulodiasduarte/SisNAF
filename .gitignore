@@ -1,0 +1,38 @@
+# Variáveis de ambiente e segredos (NUNCA commitar arquivos reais)
+.env
+.env.local
+.env.*.local
+application-prod.yml
+application-local.yml
+
+# Backend (Java / Maven)
+backend/target/
+*.class
+*.war
+*.ear
+*.jar
+!backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Node / Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/tmp/
+
+# IDEs e editores
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Sistema operacional e logs
+.DS_Store
+Thumbs.db
+*.log

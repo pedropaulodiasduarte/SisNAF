@@ -1,0 +1,27 @@
+# Configuração base de desenvolvimento do SISNAF.
+# Credenciais e segredos reais devem ser fornecidos exclusivamente via variáveis de ambiente.
+# NUNCA commite arquivos .env ou application-prod.yml com valores sensíveis.
+
+spring:
+  application:
+    name: sisnaf-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sisnaf}
+    username: ${DB_USERNAME:sisnaf}
+    password: ${DB_PASSWORD:sisnaf}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+sisnaf:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:desenvolvimento-local-nao-usar-em-producao-32chars}
+      expiration-ms: ${JWT_EXPIRATION_MS:3600000}
