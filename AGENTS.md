@@ -4,10 +4,10 @@
 O **SISNAF** é um sistema web voltado ao **acompanhamento** do ciclo de vida de Notas de Autorização de Fornecimento (NAF — Ordens de Compra e Ordens de Serviço) em setores públicos, desde o registro inicial até a entrega e conclusão.
 
 * **Escopo Atual (Sem Emissão):** O sistema **não realiza emissão de NAF** nesta fase. As NAFs são emitidas externamente e **cadastradas manualmente** no SISNAF exclusivamente para rastreamento e acompanhamento (nascendo no status `EMITIDA`).
-* **Backend:** Java 21 + Spring Boot 3.x (Spring Web, Spring Data JPA, Spring Security, Bean Validation).
+* **Backend:** Java 21 + Spring Boot 3.x (Spring Web, Spring Data JPA, Spring Security, Bean Validation, Spring Modulith).
 * **Banco de Dados:** PostgreSQL (com versionamento de schema via Flyway).
 * **Frontend:** Angular (TypeScript, Standalone Components, Angular Signals, RxJS e Tailwind CSS / Angular Material).
-* **Arquitetura:** Abordagem pragmática unindo **DDD (Domain-Driven Design)** no núcleo de domínio e **Clean Architecture** na separação de camadas.
+* **Arquitetura:** **Monólito Modular com Clean Architecture** unindo **DDD (Domain-Driven Design)** no núcleo de domínio. O primeiro nível de pacotes do backend é dividido por **Módulo de Negócio** (`naf`, `licitacao`, `catalogo`, `identidade`) mais o kernel compartilhado (`shared`), mantendo as 4 camadas (`domain`, `application`, `api`, `infrastructure`) dentro de cada módulo.
 
 ---
 
@@ -22,40 +22,41 @@ sisnaf/
 │   ├── agents/
 │   └── skills/
 │
-├── backend/                                       # API e Regras de Negócio (Spring Boot)
+├── backend/                                       # API e Regras de Negócio (Monólito Modular + Clean Arch)
 │   ├── pom.xml
 │   └── src/
 │       ├── main/
 │       │   ├── java/br/com/sisnaf/
 │       │   │   ├── SisnafApplication.java
-│       │   │   ├── domain/                        # 1. DOMÍNIO (Entidades Ricas e Contratos)
-│       │   │   │   ├── model/                     # @Entity com métodos de domínio (sem setters públicos)
-│       │   │   │   │   ├── Naf.java
-│       │   │   │   │   ├── TipoNaf.java
-│       │   │   │   │   ├── ItemNaf.java
-│       │   │   │   │   ├── StatusNaf.java
-│       │   │   │   │   ├── ProcessoLicitatorio.java
-│       │   │   │   │   ├── ModalidadeLicitacao.java
-│       │   │   │   │   ├── Item.java
-│       │   │   │   │   ├── Fornecedor.java
-│       │   │   │   │   ├── Setor.java
-│       │   │   │   │   └── Usuario.java
-│       │   │   │   ├── repository/                # Interfaces de repositório
-│       │   │   │   └── exception/                 # Exceções de negócio (RegraNegocioException)
-│       │   │   ├── application/                   # 2. APLICAÇÃO (Casos de Uso = User Stories)
-│       │   │   │   ├── dto/                       # Java Records para Request e Response
-│       │   │   │   └── usecase/                   # Orquestração (ex: CadastrarNafUseCase)
-│       │   │   ├── api/                           # 3. API REST (Controllers e Tratamento de Erros)
-│       │   │   │   ├── controller/                # Endpoints /api/v1/*
-│       │   │   │   └── exception/                 # GlobalExceptionHandler (@RestControllerAdvice)
-│       │   │   └── infrastructure/                # 4. INFRAESTRUTURA (JPA e Segurança)
-│       │   │       ├── persistence/               # Spring Data JPA Repositories
-│       │   │       └── security/                  # Filtros JWT e regras de acesso (RBAC)
+│       │   │   ├── shared/                        # Kernel Compartilhado (@ApplicationModule OPEN)
+│       │   │   │   ├── domain/                    # RegraNegocioException, utilitários genéricos
+│       │   │   │   ├── api/                       # GlobalExceptionHandler (@RestControllerAdvice)
+│       │   │   │   └── infrastructure/security/   # Filtros JWT, Spring Security (RBAC) e CORS
+│       │   │   ├── naf/                           # MÓDULO: Ciclo de vida da NAF
+│       │   │   │   ├── domain/                    # Naf, ItemNaf, TipoNaf, StatusNaf, NafRepository
+│       │   │   │   ├── application/               # UseCases (CadastrarNafUseCase) e DTOs (Records)
+│       │   │   │   ├── api/                       # NafController (/api/v1/nafs) [package-private]
+│       │   │   │   └── infrastructure/            # JpaNafRepository [package-private]
+│       │   │   ├── licitacao/                     # MÓDULO: Processos Licitatórios
+│       │   │   │   ├── domain/                    # ProcessoLicitatorio, ModalidadeLicitacao, Repository
+│       │   │   │   ├── application/
+│       │   │   │   ├── api/
+│       │   │   │   └── infrastructure/
+│       │   │   ├── catalogo/                      # MÓDULO: Itens e Fornecedores
+│       │   │   │   ├── domain/                    # Item, Fornecedor e Repositories
+│       │   │   │   ├── application/
+│       │   │   │   ├── api/
+│       │   │   │   └── infrastructure/
+│       │   │   └── identidade/                    # MÓDULO: Usuários e Setores
+│       │   │       ├── domain/                    # Usuario, Setor e Repositories
+│       │   │       ├── application/
+│       │   │       ├── api/
+│       │   │       └── infrastructure/
 │       │   └── resources/
 │       │       ├── application.yml
 │       │       └── db/migration/                  # Migrations SQL (Flyway)
 │       └── test/
-│           └── java/br/com/sisnaf/                # Testes unitários de Domínio e UseCases
+│           └── java/br/com/sisnaf/                # Espelha a estrutura modular + ModularidadeArquiteturaTest
 │
 └── frontend/                                      # Interface Web (Angular)
     ├── angular.json
@@ -93,13 +94,24 @@ sisnaf/
 ## 4. Arquitetura e Regras de Domínio (DDD)
 
 ### Regras Inegociáveis do Negócio
-1. **Proteção de Invariantes:** Entidades `@Entity` em `domain/model/` **NUNCA** devem expor `setStatus()` ou setters genéricos que burlem regras de negócio. Toda transição de estado ocorre via métodos de domínio (`registrarEnvioFornecedor()`, `processarRecebimento()`, `cancelar()`).
+1. **Proteção de Invariantes:** Entidades `@Entity` em `<modulo>/domain/` **NUNCA** devem expor `setStatus()` ou setters genéricos que burlem regras de negócio. Toda transição de estado ocorre via métodos de domínio (`registrarEnvioFornecedor()`, `processarRecebimento()`, `cancelar()`).
 2. **Construtores Seguros:** Toda entidade JPA deve ter um construtor `protected` exclusivo para o Hibernate (ex: `protected Naf() {}`), e construtores públicos que exijam todos os campos obrigatórios para a entidade nascer válida.
 3. **Cadastro Manual e Status Inicial:** O sistema atua no acompanhamento e **não emite NAFs por enquanto**. Toda NAF cadastrada manualmente nasce obrigatoriamente no status `StatusNaf.EMITIDA` (refletindo que já foi emitida externamente e ingressa no sistema para acompanhamento).
 4. **Tipos de NAF e Unicidade por Tipo e Exercício:** A NAF possui 2 tipos definidos em `TipoNaf`: **`ORDEM_COMPRA`** e **`ORDEM_SERVICO`**. Cada tipo mantém uma **sequência numérica independente por exercício/ano**. A unicidade é composta por `(tipo, numeroNaf)` no exercício (com normalização consistente para evitar duplicidades equivalentes como `01/2026` e `00001/2026`): é permitido coexistir `01/2026` de `ORDEM_COMPRA` e `01/2026` de `ORDEM_SERVICO` no mesmo ano, mas **nunca** pode haver numeração repetida dentro do mesmo tipo no mesmo exercício.
 5. **Agregado NAF:** `Naf` é a raiz do agregado e deve estar vinculada obrigatoriamente a um `ProcessoLicitatorio`, um `Fornecedor` e um `Setor`. `ItemNaf` só pode ser adicionado ou removido através de métodos da própria `Naf`, que deve possuir no mínimo 1 item válido; todo `Item` referenciado em um `ItemNaf` deve pertencer ao `ProcessoLicitatorio` vinculado à `Naf`.
 6. **Processo Licitatório e Catálogo de Itens:** `ProcessoLicitatorio` possui `numeroPL` (único) e `modalidade` (`ModalidadeLicitacao`). Um `ProcessoLicitatorio` **deve possuir no mínimo 1 `Item`** (não pode nascer sem itens nem ficar com zero itens após remoções), e um mesmo `Item` do catálogo pode pertencer a mais de um processo licitatório (relação **N:N**).
 7. **Usuário:** A entidade `Usuario` representa os usuários do sistema com `nome`, `cpf` (único e validado), `email` (único e validado) e `senha` (armazenada exclusivamente como hash seguro, ex.: BCrypt, nunca em texto puro).
+8. **Fronteiras Modulares:** O backend é dividido em módulos funcionais (`naf`, `licitacao`, `catalogo`, `identidade`). Um módulo nunca deve acessar diretamente classes de `infrastructure/` ou `api/` de outro módulo. Toda comunicação entre módulos deve ocorrer exclusivamente através de entidades/interfaces expostas em `domain/` ou casos de uso de `application/`.
+
+### Regras de Ouro de Fronteira (Monólito Modular + Spring Modulith)
+1. **Nada de invasão de banco:** O módulo `naf` nunca injeta um `JpaProcessoLicitatorioRepository` diretamente. Se precisa validar se um item pertence ao `ProcessoLicitatorio`, chama a interface pública (`ProcessoLicitatorioRepository`) em `licitacao/domain/` ou um `UseCase` exposto em `licitacao/application/`.
+2. **Modificadores de acesso do Java (`package-private`):** Classes `*Controller` (em `<modulo>/api/`) e `Jpa*Repository` (em `<modulo>/infrastructure/`) devem ser declaradas **sem** o modificador `public` (visíveis apenas dentro do próprio pacote/módulo), impedindo fisicamente o acesso acidental por outros módulos. Somente contratos expostos (`domain/` e `application/`, anotados com `@NamedInterface`) ficam públicos.
+3. **Abordagem Pragmática para Entidades:** Entidades de domínio (`ProcessoLicitatorio`, `Fornecedor`, `Setor`, `Item`, etc.) ficam `public` dentro do pacote `<modulo>/domain/` de seus respectivos módulos, permitindo que `Naf` mantenha seus relacionamentos `@ManyToOne` normalmente, enquanto apenas os repositórios e use cases do próprio módulo manipulam sua persistência.
+4. **Verificação Automatizada:** Spring Modulith + ArchUnit (`ModularidadeArquiteturaTest`) validam automaticamente os limites dos módulos, `@NamedInterface`, ausência de ciclos, isolamento do `shared/` e visibilidade `package-private` em `./mvnw test`.
+
+### Regras do Kernel Compartilhado (`shared/`)
+1. **O `shared/` não conhece nenhum módulo:** Classes dentro de `shared/` nunca importam `Naf`, `Item`, `ProcessoLicitatorio`, `Fornecedor`, `Setor` ou `Usuario`. A seta de dependência é sempre de mão única: os módulos importam o `shared/`, nunca o contrário.
+2. **Sem regras de negócio do SISNAF:** Se uma classe ou validação fala sobre NAF, licitação, item ou fornecedor, ela **não** vai no `shared/`. Só entra no `shared/` o que poderia ser reaproveitado em outro sistema (ex.: `RegraNegocioException`, validação de CPF/CNPJ, classes base de auditoria `dataCriacao`/`dataAtualizacao`, `GlobalExceptionHandler`, configuração de segurança/JWT e CORS).
 
 ### Diagrama de Domínio Base
 ```mermaid
@@ -202,13 +214,15 @@ classDiagram
 ## 5. Convenções, Padrões de Código e Design
 
 * **Idioma:** Todo o código de domínio, nomes de classes, métodos, variáveis, mensagens de erro e commits devem ser escritos em **português** (Linguagem Ubíqua), exceto sufixos arquiteturais padrão (`Controller`, `UseCase`, `Repository`, `Request`, `Response`, `Service`, `Component`).
-* **DTOs:** Utilize `Java Records` imutáveis em `application/dto/` para entrada e saída da API. Nunca exponha entidades `@Entity` diretamente nos `Controllers`.
+* **DTOs:** Utilize `Java Records` imutáveis em `<modulo>/application/` para entrada e saída da API. Nunca exponha entidades `@Entity` diretamente nos `Controllers`.
 * **Fluxo por User Story:** Ao implementar uma nova tarefa da pasta `Tasks/`, siga sempre a ordem:
-  1. Atualizar/validar regras na entidade em `domain/model/`.
-  2. Criar testes unitários da entidade em `src/test/.../domain/model/`.
-  3. Criar o `UseCase` em `application/usecase/` e os DTOs correspondentes.
-  4. Expor o endpoint REST em `api/controller/`.
-  5. Criar/atualizar a tela e o serviço no `frontend/` (Angular).
+  1. Atualizar/validar regras na entidade em `<modulo>/domain/`.
+  2. Criar testes unitários da entidade em `src/test/java/br/com/sisnaf/<modulo>/domain/`.
+  3. Criar o `UseCase` e os DTOs correspondentes em `<modulo>/application/`.
+  4. Criar/ajustar migration Flyway em `src/main/resources/db/migration/` e repositório JPA (`package-private`) em `<modulo>/infrastructure/`.
+  5. Expor o endpoint REST (`package-private`) em `<modulo>/api/`.
+  6. Criar/atualizar a tela e o serviço no `frontend/` (Angular, WCAG 2.1/2.2 Nível AA).
+  7. Executar `./mvnw test` (incluindo `ModularidadeArquiteturaTest` do Spring Modulith) e demais portões de validação.
 * **Design de Interface (UI/UX):**
   * Interface limpa, responsiva e focada em produtividade administrativa.
   * Badges visuais com cores distintas para cada `StatusNaf` (ex: azul para `EMITIDA`, amarelo para `AGUARDANDO_ENTREGA` / `ENTREGA_PARCIAL`, verde para `CONCLUIDA`, vermelho para `CANCELADA`), sempre acompanhados de texto claro (e ícone quando aplicável) para não depender apenas de cor.
