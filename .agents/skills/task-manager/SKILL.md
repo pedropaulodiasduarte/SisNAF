@@ -67,6 +67,10 @@ Após a execução, confirme brevemente ao usuário o que foi criado ou mantido 
 
 Quando o usuário pedir para criar uma tarefa, siga esta ordem:
 
+### Pré-requisito: Consulta ao `AGENTS.md` e `DESIGN.md`
+
+Leia `AGENTS.md` e `DESIGN.md` na raiz do projeto antes de estruturar a tarefa, garantindo alinhamento com a arquitetura, regras de domínio (DDD), padrões de interface, acessibilidade (WCAG 2.1/2.2 Nível AA) e guardrails do SISNAF.
+
 ### Passo A: Inspeção e avaliação da entrada
 
 Leia `AGENTS.md` na raiz do projeto para manter alinhamento integral com a stack (Java 21 + Spring Boot 3.x + PostgreSQL/Flyway e Angular), as regras de domínio (DDD), a acessibilidade (WCAG 2.1/2.2 Nível AA) e os guardrails de segurança do SISNAF.
@@ -124,6 +128,10 @@ Para orientações detalhadas de preenchimento, consulte `reference/conventions.
 
 Quando o usuário colar ou apontar um PRD, especificação, lista de User Stories, notas de reunião ou documento com múltiplas entregas, **não crie pastas imediatamente**. Siga o fluxo **propor → confirmar → criar**:
 
+### Pré-requisito: Consulta ao `AGENTS.md` e `DESIGN.md`
+
+Leia `AGENTS.md` e `DESIGN.md` na raiz do projeto antes de analisar o documento e propor a divisão, garantindo alinhamento com a arquitetura, regras de domínio (DDD), padrões de interface, acessibilidade (WCAG 2.1/2.2 Nível AA) e guardrails do SISNAF.
+
 ### Passo A: Ler e identificar tarefas candidatas
 
 Leia o documento inteiro. Identifique entregas discretas e acionáveis de forma independente. Ignore contexto, justificativas de negócio, métricas de sucesso e outros trechos que não representem trabalho executável.
@@ -171,6 +179,12 @@ Entregue um resumo curto: *"Criadas as tarefas 003–008 em `backlog/`. A tarefa
 
 Quando o usuário pedir para trabalhar, continuar ou retomar uma tarefa:
 
+### Pré-requisito: Consulta ao `AGENTS.md` e `DESIGN.md`
+
+Leia `AGENTS.md` e `DESIGN.md` na raiz do projeto antes de iniciar ou retomar a execução, garantindo alinhamento com a arquitetura modular, regras de domínio (DDD), padrões de interface, acessibilidade (WCAG 2.1/2.2 Nível AA) e guardrails de segurança do SISNAF.
+
+### Passos de execução
+
 1. **Localize a pasta:** o usuário pode referenciar por ID (`tarefa 007`), slug (`cadastro-naf`) ou título. Procure primeiro em `active/`, depois em `backlog/`. Se estiver em `backlog/`, pergunte se deve movê-la para `active/` antes de iniciar (ao mover, use `git mv` se versionada no Git, atualize `status: active` no frontmatter e atualize `Tasks/index.md`).
 2. **Leia `task.md` por completo:** trate o objetivo, escopo, regras DDD e critérios de aceite como contrato autoritativo.
 3. **Leia `progress.md`:** confira `Último passo`, `Bloqueios`, itens marcados no `Checklist` e as entradas mais recentes do `Log`.
@@ -182,7 +196,7 @@ Quando o usuário pedir para trabalhar, continuar ou retomar uma tarefa:
    3. Implementar `UseCase` em `application/usecase/` e DTOs imutáveis (`Java Records`) em `application/dto/` (nunca expor `@Entity` nem campo `senha`).
    4. Criar/ajustar migration Flyway em `backend/src/main/resources/db/migration/` e repositório JPA em `infrastructure/persistence/`, quando aplicável.
    5. Expor endpoint REST em `api/controller/` com tratamento de `RegraNegocioException` no `GlobalExceptionHandler`.
-   6. Criar/atualizar a interface Angular em `frontend/src/app/` cumprindo obrigatoriamente **WCAG 2.1/2.2 Nível AA** (HTML semântico, `<label for>`, foco visível e navegação por teclado, `aria-live`/`role="alert"`, contraste 4.5:1/3:1, badges de `StatusNaf` com cor + texto).
+   6. Criar/atualizar a interface Angular em `frontend/src/app/` seguindo o DESIGN.md (Layout Shell, List-First, tokens Tailwind) e cumprindo obrigatoriamente **WCAG 2.1/2.2 Nível AA** (HTML semântico, `<label for>`, foco visível e navegação por teclado, `aria-live`/`role="alert"`, contraste 4.5:1/3:1, badges de `StatusNaf` com cor + texto).
    7. Executar os portões de validação aplicáveis (`./mvnw test`, `./mvnw clean compile`, `ng build`, `npm test`) e revisar guardrails de segurança (sem `.env`, sem dependências novas sem aprovação, sem log de senha/CPF completo).
 7. **Mantenha a memória atualizada:** a cada marco relevante (item concluído, decisão técnica, bloqueio), atualize `progress.md` (checklist, `Último passo` e `Log`). Ao pausar ou encerrar a sessão, atualize também `Tasks/HANDOFF.md`. **Nunca edite `task.md`**, salvo se o usuário alterar explicitamente o objetivo ou o escopo.
 
